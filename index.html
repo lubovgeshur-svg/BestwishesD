@@ -1,1 +1,1994 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>З 21-річчям, Дімуся!</title>
+  <!-- Підключення шрифтів Montserrat та Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
 
+  <style>
+    /* ==========================================================================
+       БАЗОВІ ЗМІННІ ТА СКИДАННЯ СТИЛІВ
+       ========================================================================== */
+    :root {
+      --bg-dark: #0B101B;
+      --bg-mid: #131B2E;
+      --bg-card: rgba(22, 31, 51, 0.72);
+      --gold-light: #F5C26B;
+      --gold-deep: #E09F3E;
+      --gold-soft: rgba(245, 194, 107, 0.14);
+      --gold-border: rgba(245, 194, 107, 0.3);
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --glass-border: rgba(248, 250, 252, 0.1);
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-pill: 999px;
+      --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-serif: 'Playfair Display', Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at 50% 0%, #19243d 0%, var(--bg-mid) 45%, var(--bg-dark) 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      overflow-x: hidden;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    /* Фоновий canvas для зірок, золотих частинок і салюту */
+    #effects-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Контейнер mobile-first */
+    .app-container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 20px 16px 56px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       ЕКРАН 1: ОБКЛАДИНКА (HERO COVER)
+       ========================================================================== */
+    .cover-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 8px;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .cover-screen.hidden {
+      display: none;
+    }
+
+    .cover-screen.fade-out {
+      opacity: 0;
+      transform: translateY(-20px) scale(0.97);
+    }
+
+    .badge-21 {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-light);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+      box-shadow: 0 0 24px rgba(245, 194, 107, 0.2);
+      backdrop-filter: blur(10px);
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold-light);
+      box-shadow: 0 0 10px var(--gold-light);
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.6; }
+    }
+
+    /* Круглий портрет із золотим сяйвом на обкладинці */
+    .cover-photo-wrap {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cover-photo-ring {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, var(--gold-light), var(--gold-deep), rgba(245,194,107,0.2), var(--gold-light));
+      animation: spinSlow 12s linear infinite;
+      opacity: 0.85;
+    }
+
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+
+    .cover-photo-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 4px solid var(--bg-dark);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 32px rgba(245, 194, 107, 0.25);
+      background: #1e293b;
+    }
+
+    .cover-photo-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .cover-age-chip {
+      position: absolute;
+      bottom: -4px;
+      right: -2px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-deep));
+      color: var(--bg-dark);
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid var(--bg-dark);
+      box-shadow: 0 6px 18px rgba(224, 159, 62, 0.5);
+    }
+
+    .cover-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.9rem, 7.5vw, 2.4rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F5C26B 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .cover-subtitle {
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      max-width: 330px;
+      margin-bottom: 32px;
+      font-weight: 400;
+    }
+
+    /* Головна золота кнопка */
+    .btn-primary {
+      width: 100%;
+      max-width: 320px;
+      padding: 16px 26px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-deep) 100%);
+      color: #0B101B;
+      font-family: var(--font-sans);
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(224, 159, 62, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+      box-shadow: 0 6px 16px rgba(224, 159, 62, 0.28);
+    }
+
+    .btn-primary.pulsing {
+      animation: ctaPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes ctaPulse {
+      0%, 100% { box-shadow: 0 8px 24px rgba(224, 159, 62, 0.35), 0 0 0 0 rgba(245, 194, 107, 0.45); }
+      50% { box-shadow: 0 12px 32px rgba(224, 159, 62, 0.5), 0 0 0 12px rgba(245, 194, 107, 0); }
+    }
+
+    /* ==========================================================================
+       ОСНОВНИЙ ВМІСТ
+       ========================================================================== */
+    .main-content {
+      display: none;
+      flex-direction: column;
+      gap: 24px;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .main-content.visible {
+      display: flex;
+    }
+
+    .main-content.animate-in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .top-header {
+      text-align: center;
+      padding: 6px 4px 2px;
+    }
+
+    .top-header .mini-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+
+    .top-header h1 {
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Секція-картка (glassmorphism) */
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 20px 16px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .section-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .progress-pill {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-light);
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       СЕКЦІЯ 2: ФОТО-ІСТОРІЯ (POLAROID / STORY CAROUSEL)
+       ========================================================================== */
+    .carousel-wrapper {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-md);
+      touch-action: pan-y;
+    }
+
+    .carousel-track {
+      display: flex;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .polaroid-slide {
+      min-width: 100%;
+      padding: 2px;
+    }
+
+    .polaroid-frame {
+      background: linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      border: 1px solid rgba(245, 194, 107, 0.24);
+      border-radius: var(--radius-md);
+      padding: 10px 10px 16px;
+      cursor: pointer;
+    }
+
+    .polaroid-img-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 4.6;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0f172a;
+      margin-bottom: 12px;
+    }
+
+    .polaroid-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    .polaroid-zoom-badge {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(11, 16, 27, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+    }
+
+    .polaroid-caption {
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: #F1F5F9;
+      padding: 0 6px;
+      line-height: 1.45;
+    }
+
+    .carousel-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      gap: 8px;
+    }
+
+    .nav-arrow-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--gold-border);
+      background: rgba(245, 194, 107, 0.1);
+      color: var(--gold-light);
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .nav-arrow-btn:active {
+      transform: scale(0.92);
+      background: rgba(245, 194, 107, 0.22);
+    }
+
+    .carousel-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .carousel-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.35);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .carousel-dot.active {
+      width: 20px;
+      border-radius: 99px;
+      background: var(--gold-light);
+    }
+
+    /* ==========================================================================
+       СЕКЦІЯ 3: КОЛОДА «21 ПРИЧИНА»
+       ========================================================================== */
+    .deck-stage {
+      position: relative;
+      min-height: 196px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: linear-gradient(145deg, rgba(11, 16, 27, 0.8), rgba(26, 36, 58, 0.65));
+      border: 1px solid rgba(245, 194, 107, 0.22);
+      border-radius: var(--radius-md);
+      padding: 22px 18px;
+      text-align: center;
+      margin-bottom: 12px;
+      touch-action: pan-y;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .deck-number-bg {
+      position: absolute;
+      top: 8px;
+      right: 14px;
+      font-family: var(--font-serif);
+      font-size: 3.4rem;
+      font-weight: 700;
+      color: rgba(245, 194, 107, 0.08);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .reason-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--gold-light);
+      box-shadow: 0 4px 16px rgba(245, 194, 107, 0.25);
+      display: none;
+      flex-shrink: 0;
+    }
+
+    .reason-thumb.visible {
+      display: block;
+    }
+
+    .reason-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .reason-text {
+      position: relative;
+      z-index: 1;
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: var(--text-main);
+      line-height: 1.55;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .reason-text.switching {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .swipe-hint {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      opacity: 0.8;
+    }
+
+    .deck-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn-secondary {
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary.gold-outline {
+      border-color: var(--gold-border);
+      color: var(--gold-light);
+      background: rgba(245, 194, 107, 0.1);
+    }
+
+    .btn-toggle-list {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .all-reasons-list {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .all-reasons-list.active {
+      display: flex;
+    }
+
+    .reason-list-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(11, 16, 27, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .reason-index {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--gold-soft);
+      color: var(--gold-light);
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       СЕКЦІЯ 4: СВІЧКА ТА ГОЛОВНИЙ ЛИСТ
+       ========================================================================== */
+    .wish-section {
+      text-align: center;
+    }
+
+    .candle-wrapper {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 152px;
+      width: 120px;
+      margin: 12px auto 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .flame-area {
+      position: relative;
+      width: 44px;
+      height: 58px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      margin-bottom: 2px;
+    }
+
+    .flame-glow {
+      position: absolute;
+      bottom: 4px;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 194, 107, 0.5) 0%, rgba(224, 159, 62, 0) 70%);
+      animation: glowPulse 1.8s ease-in-out infinite alternate;
+      transition: opacity 0.4s ease;
+    }
+
+    .flame {
+      position: relative;
+      width: 22px;
+      height: 40px;
+      background: radial-gradient(ellipse at 50% 75%, #fffbeb 0%, #fde047 35%, #f59e0b 75%, #ea580c 100%);
+      border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+      box-shadow: 0 0 18px rgba(245, 194, 107, 0.85);
+      transform-origin: bottom center;
+      animation: flicker 1.4s ease-in-out infinite alternate;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    @keyframes flicker {
+      0%   { transform: scale(1, 1) rotate(-2deg); }
+      25%  { transform: scale(0.96, 1.05) rotate(2deg); }
+      50%  { transform: scale(1.03, 0.97) rotate(-1deg); }
+      75%  { transform: scale(0.98, 1.04) rotate(1.5deg); }
+      100% { transform: scale(1.02, 1) rotate(-1.5deg); }
+    }
+
+    @keyframes glowPulse {
+      from { transform: scale(0.92); opacity: 0.75; }
+      to   { transform: scale(1.14); opacity: 1; }
+    }
+
+    .smoke {
+      position: absolute;
+      bottom: 8px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(203, 213, 225, 0.6);
+      filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .candle-wrapper.blown .flame,
+    .candle-wrapper.blown .flame-glow {
+      opacity: 0;
+      transform: scale(0.2);
+      animation: none;
+    }
+
+    .candle-wrapper.blown .smoke {
+      animation: smokeRise 1.8s ease-out forwards;
+    }
+
+    @keyframes smokeRise {
+      0%   { opacity: 0.8; transform: translate(0, 0) scale(1); }
+      50%  { opacity: 0.45; transform: translate(8px, -32px) scale(2.2); }
+      100% { opacity: 0; transform: translate(-6px, -68px) scale(3.4); }
+    }
+
+    .wick {
+      width: 3px;
+      height: 10px;
+      background: #475569;
+      border-radius: 2px;
+    }
+
+    .candle-body {
+      width: 38px;
+      height: 74px;
+      border-radius: 8px 8px 4px 4px;
+      background: linear-gradient(90deg, #cbd5e1 0%, #f8fafc 45%, #94a3b8 100%);
+      box-shadow: inset 0 4px 8px rgba(255, 255, 255, 0.6), 0 8px 20px rgba(0, 0, 0, 0.4);
+      position: relative;
+    }
+
+    .candle-body::after {
+      content: '21';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #b45309;
+    }
+
+    .candle-base {
+      width: 76px;
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, #92400e, var(--gold-light), #92400e);
+      margin-top: -2px;
+    }
+
+    .wish-instruction {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      max-width: 320px;
+      margin: 6px auto 0;
+    }
+
+    .wish-tap-label {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* Головний лист від батьків */
+    .mom-letter {
+      display: none;
+      text-align: left;
+      margin-top: 20px;
+      padding: 22px 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(155deg, rgba(11, 16, 27, 0.88), rgba(25, 36, 61, 0.78));
+      border: 1px solid var(--gold-border);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .mom-letter.open {
+      display: block;
+    }
+
+    .mom-letter.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .mom-letter h3 {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+      line-height: 1.35;
+    }
+
+    .mom-letter p {
+      font-size: 0.91rem;
+      color: #E2E8F0;
+      margin-bottom: 12px;
+      line-height: 1.65;
+    }
+
+    .letter-signature {
+      text-align: right;
+      font-weight: 600;
+      color: var(--gold-light);
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+    }
+
+    .letter-family-photo {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--gold-border);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .letter-family-photo img {
+      width: 100%;
+      height: auto;
+      max-height: 240px;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .letter-photo-caption {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 8px 10px;
+      background: rgba(11, 16, 27, 0.75);
+    }
+
+    /* ==========================================================================
+       СЕКЦІЯ 5: КНОПКА ВІДКРИТТЯ ОБІЙМІВ
+       ========================================================================== */
+    .hug-cta-card {
+      text-align: center;
+      background: linear-gradient(150deg, rgba(245, 194, 107, 0.14), rgba(22, 31, 51, 0.82));
+      border: 1px solid var(--gold-border);
+    }
+
+    .hug-cta-card .btn-primary {
+      margin-top: 16px;
+    }
+
+    .hug-count-mini {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--gold-light);
+      font-weight: 500;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      opacity: 0.7;
+      margin-top: 6px;
+    }
+
+    /* ==========================================================================
+       ПОВНОЕКРАННИЙ LIGHTBOX ДЛЯ ФОТО
+       ========================================================================== */
+    .lightbox-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 8, 15, 0.94);
+      backdrop-filter: blur(12px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .lightbox-modal.open {
+      display: flex;
+    }
+
+    .lightbox-modal.visible {
+      opacity: 1;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 1.4rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 74vh;
+      border-radius: 16px;
+      object-fit: contain;
+      border: 1px solid var(--gold-border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .lightbox-caption {
+      margin-top: 16px;
+      text-align: center;
+      color: #F8FAFC;
+      font-size: 0.96rem;
+      max-width: 400px;
+    }
+
+    /* ==========================================================================
+       ПОВНОЕКРАННИЙ ІНТЕРАКТИВНИЙ МОДАЛ «ОБІЙМИ КРІЗЬ КІЛОМЕТРИ»
+       ========================================================================== */
+    .hug-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: radial-gradient(circle at center, #1b2540 0%, #090d16 100%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .hug-modal.open {
+      display: flex;
+    }
+
+    .hug-modal.visible {
+      opacity: 1;
+    }
+
+    /* Тепла золота віньєтка-обійми по краях екрана */
+    .hug-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 60px rgba(245, 194, 107, 0.2);
+      transition: box-shadow 0.4s ease, background 0.4s ease;
+    }
+
+    .hug-modal.holding .hug-vignette {
+      box-shadow: inset 0 0 130px rgba(245, 194, 107, 0.65);
+      background: radial-gradient(circle at center, rgba(245, 194, 107, 0.16) 0%, transparent 70%);
+    }
+
+    .hug-modal.climax .hug-vignette {
+      box-shadow: inset 0 0 160px rgba(245, 194, 107, 0.85);
+    }
+
+    /* Контейнер для літаючих сердець і іскор */
+    .hug-particles-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .floating-heart {
+      position: absolute;
+      font-size: 1.5rem;
+      pointer-events: none;
+      animation: floatHeartUp 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes floatHeartUp {
+      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+      60% { opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.35); opacity: 0; }
+    }
+
+    .hug-modal-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .hug-close-btn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 5;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(11, 16, 27, 0.6);
+      color: #fff;
+      font-size: 1.35rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hug-counter-badge {
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(245, 194, 107, 0.16);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-light);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    /* Аура та фото в обіймах */
+    .hug-photo-stage {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hug-aura {
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 194, 107, 0.45) 0%, rgba(224, 159, 62, 0) 70%);
+      animation: heartbeatAura 1.8s ease-in-out infinite;
+      transition: transform 0.3s ease;
+    }
+
+    .hug-modal.holding .hug-aura {
+      animation: heartbeatFast 0.7s ease-in-out infinite;
+    }
+
+    @keyframes heartbeatAura {
+      0%, 100% { transform: scale(0.95); opacity: 0.6; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+
+    @keyframes heartbeatFast {
+      0%, 100% { transform: scale(1.05); opacity: 0.85; }
+      50% { transform: scale(1.26); opacity: 1; }
+    }
+
+    .hug-photo-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid var(--gold-light);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(245, 194, 107, 0.35);
+      transition: transform 0.35s ease;
+    }
+
+    .hug-modal.holding .hug-photo-frame {
+      transform: scale(1.08);
+      box-shadow: 0 18px 50px rgba(245, 194, 107, 0.45);
+    }
+
+    .hug-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      transition: opacity 0.3s ease;
+    }
+
+    .hug-message-display {
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(245, 194, 107, 0.24);
+      color: #FEF3C7;
+      font-size: 0.94rem;
+      font-weight: 500;
+      line-height: 1.45;
+      margin-bottom: 20px;
+      width: 100%;
+    }
+
+    /* Тактильна кругла кнопка Hold-to-Hug із SVG-кільцем прогресу */
+    .hold-hug-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .hold-progress-svg {
+      position: absolute;
+      inset: 0;
+      width: 112px;
+      height: 112px;
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+
+    .hold-progress-bg {
+      fill: none;
+      stroke: rgba(245, 194, 107, 0.18);
+      stroke-width: 5;
+    }
+
+    .hold-progress-bar {
+      fill: none;
+      stroke: var(--gold-light);
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-dasharray: 320.44;
+      stroke-dashoffset: 320.44;
+      transition: stroke-dashoffset 0.05s linear;
+    }
+
+    .hold-hug-btn {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-deep));
+      color: #0B101B;
+      font-size: 2.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 26px rgba(224, 159, 62, 0.45);
+      transition: transform 0.18s ease;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .hug-modal.holding .hold-hug-btn {
+      transform: scale(0.92);
+    }
+
+    .hold-label {
+      font-size: 0.82rem;
+      color: var(--gold-light);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .quick-hug-btn {
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--gold-border);
+      background: rgba(245, 194, 107, 0.12);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quick-hug-btn:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body>
+  <!-- Фоновий canvas для зірок та святкового конфеті -->
+  <canvas id="effects-canvas"></canvas>
+
+  <main class="app-container">
+    <!-- ==================== 1. ОБКЛАДИНКА ==================== -->
+    <section id="coverScreen" class="cover-screen" aria-label="Обкладинка привітання">
+      <div class="badge-21">
+        <span class="badge-dot"></span>
+        <span>Привіт із дому • 21 рік</span>
+      </div>
+
+      <div class="cover-photo-wrap">
+        <div class="cover-photo-ring"></div>
+        <div class="cover-photo-inner">
+          <img
+            src="IMG_20230531_171707_110.jpg"
+            alt="Діма у вишиванці з мамою"
+            onerror="this.src='https://placehold.co/400x400/131B2E/F5C26B?text=Діма+21'"
+          />
+        </div>
+        <div class="cover-age-chip">21</div>
+      </div>
+
+      <h1 class="cover-title">З 21-річчям, Дімуся!</h1>
+      <p class="cover-subtitle">
+        Навіть крізь кілометри ти завжди в нашому серці
+      </p>
+
+      <button id="openCardBtn" class="btn-primary pulsing" type="button">
+        <span>Відкрити привітання ✨</span>
+      </button>
+    </section>
+
+    <!-- ==================== ОСНОВНИЙ ВМІСТ ==================== -->
+    <div id="mainContent" class="main-content" aria-live="polite">
+      <header class="top-header">
+        <div class="mini-tag">Твій 21-й рік починається сьогодні</div>
+        <h1>З днем народження, Діма!</h1>
+      </header>
+
+      <!-- ==================== 2. ФОТО-ІСТОРІЯ ==================== -->
+      <section class="section-card" aria-label="Фото-історія Діми">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Від маленького Мітюшки до нашого дорослого Діми</h2>
+            <p class="section-desc">Гортай фото або натисни, щоб збільшити</p>
+          </div>
+          <div id="photoCounter" class="progress-pill">1 / 10</div>
+        </div>
+
+        <div id="carouselWrapper" class="carousel-wrapper">
+          <div id="carouselTrack" class="carousel-track"></div>
+        </div>
+
+        <div class="carousel-nav">
+          <button id="photoPrevBtn" class="nav-arrow-btn" type="button" aria-label="Попереднє фото">‹</button>
+          <div id="carouselDots" class="carousel-dots"></div>
+          <button id="photoNextBtn" class="nav-arrow-btn" type="button" aria-label="Наступне фото">›</button>
+        </div>
+      </section>
+
+      <!-- ==================== 3. КОЛОДА «21 ПРИЧИНА» ==================== -->
+      <section class="section-card" aria-label="21 причина, чому ми тобою пишаємося">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">21 причина, чому ми тобою пишаємося</h2>
+            <p class="section-desc">Гортай картки або свайпай пальцем</p>
+          </div>
+          <div id="reasonCounter" class="progress-pill">1 / 21</div>
+        </div>
+
+        <div id="deckMode">
+          <div id="deckStage" class="deck-stage">
+            <div id="deckBgNumber" class="deck-number-bg">01</div>
+            <div id="reasonThumb" class="reason-thumb">
+              <img id="reasonThumbImg" src="" alt="Спогад" />
+            </div>
+            <p id="reasonText" class="reason-text"></p>
+          </div>
+          <div class="swipe-hint">← свайпни вліво або вправо →</div>
+
+          <div class="deck-controls">
+            <button id="prevReasonBtn" class="btn-secondary" type="button">← Назад</button>
+            <button id="nextReasonBtn" class="btn-secondary gold-outline" type="button">Далі →</button>
+          </div>
+        </div>
+
+        <div id="allReasonsList" class="all-reasons-list"></div>
+
+        <button id="toggleListBtn" class="btn-toggle-list" type="button">
+          Показати всі 21 списком
+        </button>
+      </section>
+
+      <!-- ==================== 4. СВІЧКА ТА ЛИСТ ==================== -->
+      <section class="section-card wish-section" aria-label="Загадай бажання на 21-й рік">
+        <h2 class="section-title">Загадай бажання на 21-й рік</h2>
+        <p id="wishInstruction" class="wish-instruction">
+          Зроби хвилинну паузу, загадай найсміливіше бажання, Дімасік, і натисни на вогник.
+        </p>
+
+        <div id="candleBtn" class="candle-wrapper" role="button" tabindex="0" aria-label="Натисни, щоб задути свічку">
+          <div class="flame-area">
+            <div class="flame-glow"></div>
+            <div class="flame"></div>
+            <div class="smoke"></div>
+          </div>
+          <div class="wick"></div>
+          <div class="candle-body"></div>
+          <div class="candle-base"></div>
+        </div>
+
+        <div id="wishTapLabel" class="wish-tap-label">Натисни на вогник</div>
+
+        <!-- Головний лист від мами й тата -->
+        <article id="momLetter" class="mom-letter">
+          <h3>Наш рідний Дімуся, наш Мітюшка, наш дорогий Синулічка...</h3>
+          <p>
+            Сьогодні тобі 21 — прекрасний вік, коли попереду відкриті всі дороги, а в руках вже є власна сила, витримка й дорослий досвід. Ми знаємо, як непросто зараз бути далеко від дому, працювати в іншій області, самому вирішувати щоденні справи й триматися впевнено. І саме тому наші серця щодня переповнює безмежна гордість за тебе.
+          </p>
+          <p>
+            Ми бажаємо тобі найголовнішого — міцного здоров’я, спокою на душі, надійних людей поруч і щасливої, світлої дороги в житті. Нехай кожна твоя праця приносить гідний результат, а мрії, які ти загадуєш сьогодні, обов’язково здійснюються.
+          </p>
+          <p>
+            Ніколи не сумнівайся в собі, Дімасік — у тебе все вийде! І пам’ятай: де б ти не був і скільки б років тобі не виповнилося, вдома на тебе завжди чекають із безмежним теплом, любов’ю та найміцнішими обіймами.
+          </p>
+          <div class="letter-signature">Твоя головна опора — мама і тато 💛</div>
+
+          <div class="letter-family-photo">
+            <img
+              src="IMG-aa926abf17d15962ac8225d14664fbdf-V_1.jpg"
+              alt="Сімейне фото: тато, Діма і мама"
+              onerror="this.src='https://placehold.co/600x400/131B2E/F5C26B?text=Мама+і+Тато+поруч'"
+            />
+            <div class="letter-photo-caption">Завжди поруч із тобою — на будь-якій відстані</div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================== 5. КНОПКА ОБІЙМІВ ==================== -->
+      <section class="section-card hug-cta-card" aria-label="Обійми крізь кілометри">
+        <h2 class="section-title">Якщо раптом стане сумно далеко від дому</h2>
+        <p class="section-desc">
+          Натискай щоразу на перерві чи ввечері, коли захочеться відчути наше тепло
+        </p>
+
+        <button id="openHugModalBtn" class="btn-primary pulsing" type="button">
+          <span>Отримати обійми крізь кілометри 🫂</span>
+        </button>
+
+        <div id="hugCountMini" class="hug-count-mini"></div>
+      </section>
+
+      <footer class="footer-note">
+        Створено з любов’ю для нашого Дімусі • 21 рік
+      </footer>
+    </div>
+  </main>
+
+  <!-- ==================== LIGHTBOX ДЛЯ ФОТО ==================== -->
+  <div id="lightboxModal" class="lightbox-modal" role="dialog" aria-modal="true" aria-label="Перегляд фото">
+    <button id="lightboxCloseBtn" class="lightbox-close" type="button" aria-label="Закрити">✕</button>
+    <img id="lightboxImg" class="lightbox-img" src="" alt="Збільшене фото" />
+    <p id="lightboxCaption" class="lightbox-caption"></p>
+  </div>
+
+  <!-- ==================== ПОВНОЕКРАННИЙ МОДАЛ ОБІЙМІВ ==================== -->
+  <div id="hugModal" class="hug-modal" role="dialog" aria-modal="true" aria-label="Обійми крізь кілометри">
+    <div class="hug-vignette"></div>
+    <div id="hugParticlesLayer" class="hug-particles-layer"></div>
+    <button id="closeHugModalBtn" class="hug-close-btn" type="button" aria-label="Закрити">✕</button>
+
+    <div class="hug-modal-inner">
+      <div id="hugCounterBadge" class="hug-counter-badge">Міцних обіймів отримано сьогодні: 0</div>
+
+      <div class="hug-photo-stage">
+        <div class="hug-aura"></div>
+        <div class="hug-photo-frame">
+          <img
+            id="hugPhotoImg"
+            src="IMG_20250828_205634.jpg"
+            alt="Теплі обійми з дому"
+            onerror="this.src='https://placehold.co/400x400/131B2E/F5C26B?text=Обіймаємо+тебе'"
+          />
+        </div>
+      </div>
+
+      <div id="hugMessageDisplay" class="hug-message-display">
+        Затисни кнопку нижче й потримай, Дімуся — відчуй наші міцні обійми 💛
+      </div>
+
+      <div class="hold-hug-wrap">
+        <svg class="hold-progress-svg" viewBox="0 0 112 112">
+          <circle class="hold-progress-bg" cx="56" cy="56" r="51"></circle>
+          <circle id="holdProgressBar" class="hold-progress-bar" cx="56" cy="56" r="51"></circle>
+        </svg>
+        <button id="holdHugBtn" class="hold-hug-btn" type="button" aria-label="Затисни й тримай для міцних обіймів">
+          🫂
+        </button>
+      </div>
+
+      <div id="holdLabel" class="hold-label">Затисни й тримай для міцних обіймів</div>
+
+      <button id="quickHugBtn" class="quick-hug-btn" type="button">
+        Обійняти ще міцніше 💛
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. ДАНІ: 10 ФОТО, 21 ПРИЧИНА ТА СЦЕНАРІЙ ОБІЙМІВ
+         ======================================================================== */
+      const PHOTOS = [
+        { src: 'P1010047.JPG', caption: 'Найсолодші моменти дитинства 🍦' },
+        { src: 'P1010288.jpg', caption: 'Наш маленький непосида біля моря 🌊' },
+        { src: 'P1010352.jpg', caption: 'Безтурботний вітер і мрії, які тільки починалися' },
+        { src: 'nZTWs7WRh2Y.jpg', caption: 'Цей щирий погляд, у якому стільки світла ✨' },
+        { src: 'IMG_20220902_112605_650~2.jpg', caption: 'Уже такий дорослий, але все ще наш Синулічка' },
+        { src: 'IMG_20230531_171707_110.jpg', caption: 'У вишиванці й поруч — найтепліші миті 💙💛' },
+        { src: 'IMG_20230617_144304_027.jpg', caption: 'Випускний: мить, коли ти зробив крок у доросле життя' },
+        { src: 'IMG-aa926abf17d15962ac8225d14664fbdf-V_1.jpg', caption: 'Твоя головна опора — мама і тато завжди поруч' },
+        { src: 'IMG-ce2418dda2d613503e846e4452097d79-V.jpg', caption: 'Наш красень Дімасік! Нехай приводів для усмішки буде безліч' },
+        { src: 'IMG_20250828_205634.jpg', caption: 'Найцінніші обійми вдома 🤍' }
+      ];
+
+      const REASONS = [
+        { text: 'За твою самостійність, Діма, і вміння впевнено стояти на ногах, навіть далеко від дому.', photo: 'IMG-ce2418dda2d613503e846e4452097d79-V.jpg' },
+        { text: 'За те, що ти не боїшся важкої праці й чесно будуєш своє майбутнє.' },
+        { text: 'За твоє вміння тримати слово — якщо пообіцяв, то обов’язково зробиш.' },
+        { text: 'За твої золоті руки й світлу голову, які знаходять вихід із будь-якої ситуації.' },
+        { text: 'За твою внутрішню силу й спокій, із яким ти долаєш усі труднощі.' },
+        { text: 'За те, що залишаєшся добрим, щирим і людяним у цьому непростому світі.' },
+        { text: 'За те, що наш маленький Мітюшка виріс у такого гідного, надійного чоловіка.', photo: 'nZTWs7WRh2Y.jpg' },
+        { text: 'За твоє класне почуття гумору, яке завжди піднімає настрій.' },
+        { text: 'За те, що ніколи не скаржишся, навіть коли на роботі буває справді втомливо.' },
+        { text: 'За твою повагу до людей і вміння бути справжнім, вірним другом.' },
+        { text: 'За твою турботу про нас — навіть короткий дзвінок від тебе, Дімуся, гріє душу.' },
+        { text: 'За твоє вміння не здаватися й упевнено йти вперед до своєї мети.' },
+        { text: 'За твою щиру усмішку, яка для нас — найкращий подарунок.' },
+        { text: 'За те, як гарно ти виглядаєш у вишиванці й як бережеш тепло рідного дому.', photo: 'IMG_20230531_171707_110.jpg' },
+        { text: 'За те, що ти вмієш брати відповідальність за свої рішення і вчинки.' },
+        { text: 'За твою витримку і чоловічий характер, які викликають щиру повагу.' },
+        { text: 'За те, що в тобі поєднуються мужність і дуже велике, добре серце.' },
+        { text: 'За кожен момент, коли ти підтримуєш нас просто тим, що ти є.' },
+        { text: 'За твоє прагнення розвиватися, Дімасік, і ставати кращим щодня.' },
+        { text: 'За те, що для всього світу ти вже дорослий, а для нас назавжди лишаєшся нашим рідним Синулічкою.' },
+        { text: 'За те, що 21 рік тому ти з’явився на світ і зробив нас найщасливішими батьками.', photo: 'IMG_20250828_205634.jpg' }
+      ];
+
+      const HUG_PHOTOS = [
+        'IMG_20250828_205634.jpg',
+        'IMG_20230531_171707_110.jpg',
+        'IMG-aa926abf17d15962ac8225d14664fbdf-V_1.jpg',
+        'IMG_20230617_144304_027.jpg'
+      ];
+
+      const HUG_MESSAGES = [
+        'Обіймаємо тебе міцно-міцно, наш Дімуся! Ти великий молодець 💛',
+        'Бережи себе там, Синулічка, і не забувай нормально поїсти!',
+        'Наш дорогий Мітюшка, ми пишаємося тобою щодня — ти неймовірний син!',
+        'Дімасік, вдома на тебе завжди чекає тепло, затишок і наші обійми 🤍',
+        'У тебе все вийде, Діма! Мама і тато завжди вірять у тебе безмежно ✨'
+      ];
+
+      /* ========================================================================
+         2. CANVAS: ФОНОВІ ЗІРКИ ТА ЗОЛОТИЙ САЛЮТ / КОНФЕТІ
+         ======================================================================== */
+      const canvas = document.getElementById('effects-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+      let ambientParticles = [];
+      let burstParticles = [];
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initAmbientParticles() {
+        ambientParticles = [];
+        const count = width < 480 ? 30 : 45;
+        for (let i = 0; i < count; i++) {
+          ambientParticles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 1.7 + 0.5,
+            vx: (Math.random() - 0.5) * 0.22,
+            vy: -(Math.random() * 0.3 + 0.08),
+            alpha: Math.random() * 0.55 + 0.15
+          });
+        }
+      }
+
+      function spawnGoldenBurst(originX, originY, count) {
+        const colors = ['#FEF08A', '#F5C26B', '#E09F3E', '#FFFFFF', '#FDE68A'];
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 6.5 + 2;
+          burstParticles.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2,
+            size: Math.random() * 4.5 + 2.2,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1,
+            decay: Math.random() * 0.014 + 0.009,
+            gravity: 0.11,
+            rotation: Math.random() * Math.PI,
+            rotSpeed: (Math.random() - 0.5) * 0.22
+          });
+        }
+      }
+
+      function animateCanvas() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < ambientParticles.length; i++) {
+          const p = ambientParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) { p.y = height + 10; p.x = Math.random() * width; }
+          if (p.x < -10) p.x = width + 10;
+          if (p.x > width + 10) p.x = -10;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(245, 194, 107, ${p.alpha})`;
+          ctx.fill();
+        }
+
+        for (let i = burstParticles.length - 1; i >= 0; i--) {
+          const b = burstParticles[i];
+          b.x += b.vx;
+          b.y += b.vy;
+          b.vy += b.gravity;
+          b.vx *= 0.985;
+          b.alpha -= b.decay;
+          b.rotation += b.rotSpeed;
+
+          if (b.alpha <= 0) {
+            burstParticles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(b.rotation);
+          ctx.globalAlpha = Math.max(0, b.alpha);
+          ctx.fillStyle = b.color;
+          ctx.fillRect(-b.size / 2, -b.size / 2, b.size, b.size * 0.65);
+          ctx.restore();
+        }
+
+        requestAnimationFrame(animateCanvas);
+      }
+
+      resizeCanvas();
+      initAmbientParticles();
+      animateCanvas();
+      window.addEventListener('resize', function () {
+        resizeCanvas();
+        initAmbientParticles();
+      });
+
+      /* ========================================================================
+         3. ВІДКРИТТЯ ЛИСТІВКИ
+         ======================================================================== */
+      const coverScreen = document.getElementById('coverScreen');
+      const mainContent = document.getElementById('mainContent');
+      const openCardBtn = document.getElementById('openCardBtn');
+
+      openCardBtn.addEventListener('click', function () {
+        spawnGoldenBurst(width / 2, height * 0.45, 80);
+        try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {}
+
+        coverScreen.classList.add('fade-out');
+        setTimeout(function () {
+          coverScreen.classList.add('hidden');
+          mainContent.classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          requestAnimationFrame(function () {
+            mainContent.classList.add('animate-in');
+          });
+        }, 460);
+      });
+
+      /* ========================================================================
+         4. ФОТО-ІСТОРІЯ (КАРУСЕЛЬ + LIGHTBOX)
+         ======================================================================== */
+      const carouselTrack = document.getElementById('carouselTrack');
+      const carouselDots = document.getElementById('carouselDots');
+      const carouselWrapper = document.getElementById('carouselWrapper');
+      const photoCounter = document.getElementById('photoCounter');
+      const photoPrevBtn = document.getElementById('photoPrevBtn');
+      const photoNextBtn = document.getElementById('photoNextBtn');
+
+      const lightboxModal = document.getElementById('lightboxModal');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+      const lightboxCloseBtn = document.getElementById('lightboxCloseBtn');
+
+      let currentPhotoIndex = 0;
+
+      PHOTOS.forEach(function (item, index) {
+        // Слайд
+        const slide = document.createElement('div');
+        slide.className = 'polaroid-slide';
+        slide.innerHTML = `
+          <div class="polaroid-frame" data-index="${index}">
+            <div class="polaroid-img-box">
+              <img src="${item.src}" alt="${item.caption}" loading="lazy"
+                   onerror="this.src='https://placehold.co/500x580/131B2E/F5C26B?text=Фото+${index + 1}'" />
+              <span class="polaroid-zoom-badge">🔍 Збільшити</span>
+            </div>
+            <p class="polaroid-caption">${item.caption}</p>
+          </div>
+        `;
+        slide.querySelector('.polaroid-frame').addEventListener('click', function () {
+          openLightbox(item.src, item.caption);
+        });
+        carouselTrack.appendChild(slide);
+
+        // Крапка-індикатор
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'carousel-dot' + (index === 0 ? ' active' : '');
+        dot.setAttribute('aria-label', `Фото ${index + 1}`);
+        dot.addEventListener('click', function () {
+          goToPhoto(index);
+        });
+        carouselDots.appendChild(dot);
+      });
+
+      function goToPhoto(index) {
+        currentPhotoIndex = (index + PHOTOS.length) % PHOTOS.length;
+        carouselTrack.style.transform = `translateX(-${currentPhotoIndex * 100}%)`;
+        photoCounter.textContent = `${currentPhotoIndex + 1} / ${PHOTOS.length}`;
+
+        const dots = carouselDots.querySelectorAll('.carousel-dot');
+        dots.forEach(function (d, i) {
+          d.classList.toggle('active', i === currentPhotoIndex);
+        });
+      }
+
+      photoPrevBtn.addEventListener('click', function () { goToPhoto(currentPhotoIndex - 1); });
+      photoNextBtn.addEventListener('click', function () { goToPhoto(currentPhotoIndex + 1); });
+
+      // Свайпи для фото-каруселі
+      let photoTouchStartX = 0;
+      carouselWrapper.addEventListener('touchstart', function (e) {
+        photoTouchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      carouselWrapper.addEventListener('touchend', function (e) {
+        const diff = e.changedTouches[0].screenX - photoTouchStartX;
+        if (Math.abs(diff) > 40) {
+          if (diff < 0) goToPhoto(currentPhotoIndex + 1);
+          else goToPhoto(currentPhotoIndex - 1);
+        }
+      }, { passive: true });
+
+      // Lightbox
+      function openLightbox(src, caption) {
+        lightboxImg.src = src;
+        lightboxCaption.textContent = caption;
+        lightboxModal.classList.add('open');
+        document.body.classList.add('modal-open');
+        requestAnimationFrame(function () {
+          lightboxModal.classList.add('visible');
+        });
+      }
+
+      function closeLightbox() {
+        lightboxModal.classList.remove('visible');
+        document.body.classList.remove('modal-open');
+        setTimeout(function () {
+          lightboxModal.classList.remove('open');
+        }, 280);
+      }
+
+      lightboxCloseBtn.addEventListener('click', closeLightbox);
+      lightboxModal.addEventListener('click', function (e) {
+        if (e.target === lightboxModal) closeLightbox();
+      });
+
+      /* ========================================================================
+         5. КОЛОДА «21 ПРИЧИНА»
+         ======================================================================== */
+      let currentReasonIndex = 0;
+      let isListMode = false;
+
+      const reasonCounter = document.getElementById('reasonCounter');
+      const deckBgNumber = document.getElementById('deckBgNumber');
+      const reasonText = document.getElementById('reasonText');
+      const reasonThumb = document.getElementById('reasonThumb');
+      const reasonThumbImg = document.getElementById('reasonThumbImg');
+      const deckStage = document.getElementById('deckStage');
+      const deckMode = document.getElementById('deckMode');
+      const allReasonsList = document.getElementById('allReasonsList');
+      const prevReasonBtn = document.getElementById('prevReasonBtn');
+      const nextReasonBtn = document.getElementById('nextReasonBtn');
+      const toggleListBtn = document.getElementById('toggleListBtn');
+
+      function renderReason(index, animate) {
+        const displayNum = index + 1;
+        const item = REASONS[index];
+        reasonCounter.textContent = `${displayNum} / ${REASONS.length}`;
+        deckBgNumber.textContent = displayNum < 10 ? `0${displayNum}` : `${displayNum}`;
+
+        const applyContent = function () {
+          reasonText.textContent = item.text;
+          if (item.photo) {
+            reasonThumbImg.src = item.photo;
+            reasonThumb.classList.add('visible');
+          } else {
+            reasonThumb.classList.remove('visible');
+          }
+        };
+
+        if (animate) {
+          reasonText.classList.add('switching');
+          setTimeout(function () {
+            applyContent();
+            reasonText.classList.remove('switching');
+          }, 150);
+        } else {
+          applyContent();
+        }
+      }
+
+      function goNextReason() {
+        currentReasonIndex = (currentReasonIndex + 1) % REASONS.length;
+        renderReason(currentReasonIndex, true);
+      }
+
+      function goPrevReason() {
+        currentReasonIndex = (currentReasonIndex - 1 + REASONS.length) % REASONS.length;
+        renderReason(currentReasonIndex, true);
+      }
+
+      prevReasonBtn.addEventListener('click', goPrevReason);
+      nextReasonBtn.addEventListener('click', goNextReason);
+
+      let deckTouchStartX = 0;
+      deckStage.addEventListener('touchstart', function (e) {
+        deckTouchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      deckStage.addEventListener('touchend', function (e) {
+        const diff = e.changedTouches[0].screenX - deckTouchStartX;
+        if (Math.abs(diff) > 40) {
+          if (diff < 0) goNextReason();
+          else goPrevReason();
+        }
+      }, { passive: true });
+
+      REASONS.forEach(function (item, idx) {
+        const row = document.createElement('div');
+        row.className = 'reason-list-item';
+        row.innerHTML = `<span class="reason-index">${idx + 1}</span><span>${item.text}</span>`;
+        allReasonsList.appendChild(row);
+      });
+
+      toggleListBtn.addEventListener('click', function () {
+        isListMode = !isListMode;
+        if (isListMode) {
+          deckMode.style.display = 'none';
+          allReasonsList.classList.add('active');
+          toggleListBtn.textContent = 'Повернутися до режиму карток';
+        } else {
+          deckMode.style.display = 'block';
+          allReasonsList.classList.remove('active');
+          toggleListBtn.textContent = 'Показати всі 21 списком';
+        }
+      });
+
+      renderReason(0, false);
+
+      /* ========================================================================
+         6. СВІЧКА ТА ЛИСТ
+         ======================================================================== */
+      const candleBtn = document.getElementById('candleBtn');
+      const wishInstruction = document.getElementById('wishInstruction');
+      const wishTapLabel = document.getElementById('wishTapLabel');
+      const momLetter = document.getElementById('momLetter');
+      let candleBlown = false;
+
+      function blowCandle() {
+        if (candleBlown) return;
+        candleBlown = true;
+
+        candleBtn.classList.add('blown');
+        wishTapLabel.textContent = 'Бажання загадано ✨';
+        wishInstruction.textContent = 'Нехай усе задумане обов’язково здійсниться у твоєму 21-му році, Дімуся!';
+
+        try { if (navigator.vibrate) navigator.vibrate([40, 40, 70]); } catch (e) {}
+
+        const rect = candleBtn.getBoundingClientRect();
+        spawnGoldenBurst(rect.left + rect.width / 2, rect.top + 30, 90);
+        setTimeout(function () {
+          spawnGoldenBurst(width * 0.25, height * 0.3, 45);
+          spawnGoldenBurst(width * 0.75, height * 0.3, 45);
+        }, 280);
+
+        momLetter.classList.add('open');
+        requestAnimationFrame(function () {
+          momLetter.classList.add('visible');
+        });
+      }
+
+      candleBtn.addEventListener('click', blowCandle);
+      candleBtn.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          blowCandle();
+        }
+      });
+
+      /* ========================================================================
+         7. ПОВНОЕКРАННИЙ ІНТЕРАКТИВНИЙ МОДАЛ «ОБІЙМИ КРІЗЬ КІЛОМЕТРИ»
+         ======================================================================== */
+      const openHugModalBtn = document.getElementById('openHugModalBtn');
+      const closeHugModalBtn = document.getElementById('closeHugModalBtn');
+      const hugModal = document.getElementById('hugModal');
+      const hugParticlesLayer = document.getElementById('hugParticlesLayer');
+      const hugCounterBadge = document.getElementById('hugCounterBadge');
+      const hugCountMini = document.getElementById('hugCountMini');
+      const hugPhotoImg = document.getElementById('hugPhotoImg');
+      const hugMessageDisplay = document.getElementById('hugMessageDisplay');
+      const holdHugBtn = document.getElementById('holdHugBtn');
+      const holdProgressBar = document.getElementById('holdProgressBar');
+      const holdLabel = document.getElementById('holdLabel');
+      const quickHugBtn = document.getElementById('quickHugBtn');
+
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 51; // 320.44
+      const HOLD_DURATION_MS = 1400;
+
+      let hugCount = 0;
+      let hugPhotoIndex = 0;
+      let hugMsgIndex = 0;
+      let isHolding = false;
+      let holdStartTime = 0;
+      let holdRafId = null;
+      let heartbeatInterval = null;
+
+      function updateHugCounters() {
+        hugCounterBadge.textContent = `Міцних обіймів отримано сьогодні: ${hugCount}`;
+        if (hugCount > 0) {
+          hugCountMini.textContent = `Сьогодні вже отримано обіймів: ${hugCount} 💛`;
+        }
+      }
+
+      function spawnHugHearts(count) {
+        const icons = ['💛', '🫂', '✨', '🤍', '🧡'];
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight * 0.42;
+
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement('span');
+          el.className = 'floating-heart';
+          el.textContent = icons[Math.floor(Math.random() * icons.length)];
+          el.style.left = `${cx + (Math.random() - 0.5) * 90}px`;
+          el.style.top = `${cy + (Math.random() - 0.5) * 90}px`;
+          el.style.setProperty('--dx', `${(Math.random() - 0.5) * 260}px`);
+          el.style.setProperty('--dy', `${-(Math.random() * 220 + 80)}px`);
+          el.style.fontSize = `${Math.random() * 1 + 1.1}rem`;
+          hugParticlesLayer.appendChild(el);
+
+          setTimeout(function () {
+            el.remove();
+          }, 1650);
+        }
+      }
+
+      function triggerHugClimax() {
+        stopHolding(false);
+        hugCount += 1;
+        updateHugCounters();
+
+        hugModal.classList.add('climax');
+        setTimeout(function () {
+          hugModal.classList.remove('climax');
+        }, 700);
+
+        // Вібрація кульмінації
+        try { if (navigator.vibrate) navigator.vibrate([60, 40, 100]); } catch (e) {}
+
+        // Вибух сердець та іскор
+        spawnHugHearts(22);
+
+        // Зміна фото на наступне сімейне
+        hugPhotoIndex = (hugPhotoIndex + 1) % HUG_PHOTOS.length;
+        hugPhotoImg.style.opacity = '0.25';
+        setTimeout(function () {
+          hugPhotoImg.src = HUG_PHOTOS[hugPhotoIndex];
+          hugPhotoImg.style.opacity = '1';
+        }, 200);
+
+        // Нове тепле повідомлення
+        hugMessageDisplay.textContent = HUG_MESSAGES[hugMsgIndex];
+        hugMsgIndex = (hugMsgIndex + 1) % HUG_MESSAGES.length;
+        holdLabel.textContent = 'Обійми доставлено! Затисни ще раз 💛';
+      }
+
+      function startHolding(e) {
+        if (e && e.cancelable) e.preventDefault();
+        if (isHolding) return;
+        isHolding = true;
+        holdStartTime = performance.now();
+        hugModal.classList.add('holding');
+        holdLabel.textContent = 'Тримай... тепло вже летить до тебе ✨';
+
+        // Легке серцебиття вібрацією під час утримання
+        try { if (navigator.vibrate) navigator.vibrate(30); } catch (err) {}
+        heartbeatInterval = setInterval(function () {
+          try { if (navigator.vibrate) navigator.vibrate(25); } catch (err) {}
+          spawnHugHearts(3);
+        }, 380);
+
+        function tick(now) {
+          if (!isHolding) return;
+          const elapsed = now - holdStartTime;
+          const progress = Math.min(elapsed / HOLD_DURATION_MS, 1);
+          holdProgressBar.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
+
+          if (progress >= 1) {
+            triggerHugClimax();
+          } else {
+            holdRafId = requestAnimationFrame(tick);
+          }
+        }
+
+        holdRafId = requestAnimationFrame(tick);
+      }
+
+      function stopHolding(resetLabel) {
+        if (!isHolding) return;
+        isHolding = false;
+        hugModal.classList.remove('holding');
+        if (holdRafId) cancelAnimationFrame(holdRafId);
+        if (heartbeatInterval) clearInterval(heartbeatInterval);
+        holdProgressBar.style.strokeDashoffset = RING_CIRCUMFERENCE;
+        if (resetLabel) {
+          holdLabel.textContent = 'Затисни й тримай для міцних обіймів';
+        }
+      }
+
+      holdHugBtn.addEventListener('touchstart', startHolding, { passive: false });
+      holdHugBtn.addEventListener('touchend', function () { stopHolding(true); });
+      holdHugBtn.addEventListener('touchcancel', function () { stopHolding(true); });
+      holdHugBtn.addEventListener('mousedown', startHolding);
+      window.addEventListener('mouseup', function () { stopHolding(true); });
+
+      quickHugBtn.addEventListener('click', triggerHugClimax);
+
+      openHugModalBtn.addEventListener('click', function () {
+        hugModal.classList.add('open');
+        document.body.classList.add('modal-open');
+        requestAnimationFrame(function () {
+          hugModal.classList.add('visible');
+          spawnHugHearts(10);
+        });
+      });
+
+      closeHugModalBtn.addEventListener('click', function () {
+        stopHolding(true);
+        hugModal.classList.remove('visible');
+        document.body.classList.remove('modal-open');
+        setTimeout(function () {
+          hugModal.classList.remove('open');
+        }, 320);
+      });
+    })();
+  </script>
+</body>
+</html>
